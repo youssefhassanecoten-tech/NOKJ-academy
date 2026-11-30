@@ -84,6 +84,11 @@ check('world map loads its library locally, not from a CDN',
 check('world map fonts are bundled locally',
   !/fonts\.openmaptiles\.org/.test(mapSrc) &&
   fs.existsSync(path.join(ROOT, 'frontend', 'vendor', 'maplibre-gl', 'fonts', 'Open Sans Regular', '1024-1279.pbf')), '');
+check('world map supports proxied tile URLs',
+  /mapTileUrl\('base'\)/.test(mapSrc) && /NOKJ_TILES_URL/.test(fs.readFileSync(path.join(ROOT, 'frontend', 'scripts', 'deploy-config.js'), 'utf8')), '');
+const caddy = fs.readFileSync(path.join(ROOT, 'deployment', 'Caddyfile'), 'utf8');
+check('Caddy proxies map tiles through the site domain',
+  ['/tiles/base/*', '/tiles/topo/*', '/tiles/terrain/*'].every(p => caddy.includes(p)), '');
 check('bundled map library files exist',
   fs.existsSync(path.join(ROOT, 'frontend', 'vendor', 'maplibre-gl', 'maplibre-gl.js')) &&
   fs.existsSync(path.join(ROOT, 'frontend', 'vendor', 'maplibre-gl', 'maplibre-gl.css')), '');

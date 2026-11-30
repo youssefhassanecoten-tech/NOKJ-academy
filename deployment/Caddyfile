@@ -17,6 +17,30 @@
         reverse_proxy 127.0.0.1:3000
     }
 
+    # Map tiles fetched server-side, so the browser only ever talks to this
+    # domain. Set NOKJ_TILES_URL etc. in frontend/scripts/deploy-config.js to
+    # '/tiles/base/{z}/{x}/{y}.png' (and topo / terrain) to use these routes.
+    handle /tiles/base/* {
+        uri strip_prefix /tiles/base
+        reverse_proxy https://tile.openstreetmap.org {
+            header_up Host tile.openstreetmap.org
+        }
+    }
+
+    handle /tiles/topo/* {
+        uri strip_prefix /tiles/topo
+        reverse_proxy https://a.tile.opentopomap.org {
+            header_up Host a.tile.opentopomap.org
+        }
+    }
+
+    handle /tiles/terrain/* {
+        uri replace /tiles/terrain /elevation-tiles-prod/terrarium
+        reverse_proxy https://s3.amazonaws.com {
+            header_up Host s3.amazonaws.com
+        }
+    }
+
     handle {
         root * /srv/nokj/frontend
         try_files {path} /index.html

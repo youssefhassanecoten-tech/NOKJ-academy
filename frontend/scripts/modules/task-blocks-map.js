@@ -30,6 +30,15 @@
   var MAPLIBRE_CSS = mapVendorUrl('maplibre-gl.css');
   var MAP_GLYPHS = mapVendorUrl('fonts/{fontstack}/{range}.pbf');
 
+  // A deployment behind a Russian allowlist can point these at its own domain,
+  // where the proxy fetches the tiles server-side. Empty values keep the direct
+  // public sources used by the hosted demo.
+  function mapTileUrl(kind) {
+    var configured = kind === 'base' ? window.NOKJ_TILES_URL :
+      kind === 'topo' ? window.NOKJ_TOPO_URL : window.NOKJ_TERRAIN_URL;
+    return configured || MAP_TILES[kind].url;
+  }
+
   // Keyless, open-data sources. Usage policies vary, so all three are
   // replaceable from the inspector.
   var MAP_TILES = {
@@ -91,9 +100,9 @@
       points: [],          // [{ id, lat, lon, label, correct, partial }]
       answerMode: 'full',  // full | partial
       reveal: true,        // show the answer key after checking
-      baseTiles: MAP_TILES.base.url,
-      topoTiles: MAP_TILES.topo.url,
-      terrainTiles: MAP_TILES.terrain.url
+      baseTiles: mapTileUrl('base'),
+      topoTiles: mapTileUrl('topo'),
+      terrainTiles: mapTileUrl('terrain')
     };
   }
 
@@ -211,7 +220,7 @@
     }
 
     function buildStyle() {
-      var terrain = p.terrainTiles || MAP_TILES.terrain.url;
+      var terrain = p.terrainTiles || mapTileUrl('terrain');
       var base = {
         version: 8,
         // Symbol layers (the point labels) need a glyph source or the style
@@ -219,7 +228,7 @@
         // default font stack asks for, and it is keyless.
         glyphs: p.glyphs || MAP_GLYPHS,
         sources: {
-          base: { type: 'raster', tiles: [p.baseTiles || MAP_TILES.base.url], tileSize: 256, attribution: MAP_TILES.base.attribution },
+          base: { type: 'raster', tiles: [p.baseTiles || mapTileUrl('base')], tileSize: 256, attribution: MAP_TILES.base.attribution },
           points: { type: 'geojson', data: pointsToGeoJSON(pointList()) }
         },
         layers: [
@@ -232,7 +241,7 @@
         // Topographic tiles instead of the standard base, plus a hillshade so
         // real terrain characteristics are visible.
         base.sources.topo = {
-          type: 'raster', tiles: [p.topoTiles || MAP_TILES.topo.url], tileSize: 256,
+          type: 'raster', tiles: [p.topoTiles || mapTileUrl('topo')], tileSize: 256,
           attribution: MAP_TILES.topo.attribution
         };
         base.sources.hill = { type: 'raster-dem', tiles: [terrain], tileSize: 256, encoding: 'terrarium', maxzoom: 15 };

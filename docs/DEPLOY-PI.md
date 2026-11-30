@@ -188,3 +188,35 @@ sudo systemctl restart nokj-api
   a demo and for sequential work, but two students editing at the same moment
   can overwrite each other. Proper entity endpoints for courses, homework and
   grades are the remaining work before real concurrent classroom use.
+
+## 12. Working during a Russian network allowlist
+
+If access is restricted to an allowlist during emergency periods:
+
+- Use your **.ru domain** and a server with a **Russian IP**. GitHub Pages,
+  Cloudflare and foreign VPS addresses are the first things to disappear.
+- The map library and its fonts are already bundled locally. Only tile imagery
+  is external. To keep tile requests on your own domain, set in
+  `frontend/scripts/deploy-config.js`:
+  ```js
+  window.NOKJ_TILES_URL   = '/tiles/base/{z}/{x}/{y}.png';
+  window.NOKJ_TOPO_URL    = '/tiles/topo/{z}/{x}/{y}.png';
+  window.NOKJ_TERRAIN_URL = '/tiles/terrain/{z}/{x}/{y}.png';
+  ```
+  and keep the `/tiles/*` handlers in the supplied Caddyfile. The browser then
+  only ever contacts your domain; Caddy fetches the tiles server-side.
+- If the *server* also loses access to foreign tile hosts, you need a Russian
+  tile mirror or a locally hosted tile set. That is the one part that cannot be
+  solved in code alone — it needs a data source.
+- Allowlist membership is decided by the regulator or your ISP, not by the
+  application. A `.ru` domain and Russian hosting are necessary but may not be
+  sufficient; ask your provider whether your domain/IP is included.
+
+### Home Pi behind CGNAT
+
+If your home connection has no public IPv4 (CGNAT), you cannot port-forward.
+Use a **Russian VPS** with a WireGuard tunnel: the Pi connects *outbound* to the
+VPS, and the VPS terminates your `.ru` domain and proxies to the Pi. This keeps
+the public address Russian and avoids Cloudflare entirely. Running `cloudflared`
+would work technically but puts a foreign CDN in front of the site, which is
+exactly what an allowlist may block.

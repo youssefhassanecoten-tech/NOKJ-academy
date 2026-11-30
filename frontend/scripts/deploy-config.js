@@ -9,3 +9,13 @@ window.NOKJ_API_BASE = '';
 // WebRTC signalling hub is on the same host at /ws. Set it only if the hub is
 // somewhere else, e.g. "wss://other-domain.com/ws".
 window.NOKJ_SIGNALING_URL = '';
+
+// Map tiles. Leave empty for the public demo (tiles load from OpenStreetMap).
+// On a network where foreign sites are restricted, proxy the tiles through
+// your own domain (see deployment/Caddyfile) and set:
+//   window.NOKJ_TILES_URL   = '/tiles/base/{z}/{x}/{y}.png';
+//   window.NOKJ_TOPO_URL    = '/tiles/topo/{z}/{x}/{y}.png';
+//   window.NOKJ_TERRAIN_URL = '/tiles/terrain/{z}/{x}/{y}.png';
+window.NOKJ_TILES_URL = '';
+window.NOKJ_TOPO_URL = '';
+window.NOKJ_TERRAIN_URL = '';

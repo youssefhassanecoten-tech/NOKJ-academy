@@ -132,7 +132,20 @@ async function request(route, options) {
   });
   if (!teacherLogin.token) throw new Error('approved teacher could not sign in');
 
-  console.log('API smoke passed: health, login, courses, state, rules, entities, teacher approval');
+  // Password change and admin-set recovery.
+  await request('/api/auth/change-password', {
+    method: 'POST', headers: studentHeaders,
+    body: JSON.stringify({ currentPassword: 'password123', newPassword: 'newpass123' })
+  });
+  const changedLogin = await request('/api/auth/login', {
+    method: 'POST', body: JSON.stringify({ email: 'student@nokj.com', password: 'newpass123' })
+  });
+  if (!changedLogin.token) throw new Error('changed password did not work');
+  await request('/api/users/' + student.user.id + '/password', {
+    method: 'POST', headers, body: JSON.stringify({ password: 'password123' })
+  });
+
+  console.log('API smoke passed: health, login, courses, state, rules, entities, approval, passwords');
   server.kill();
   process.exit(0);
 })().catch(err => {

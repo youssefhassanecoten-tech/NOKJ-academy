@@ -108,4 +108,22 @@ router.patch("/students/:id", requireAuth, requireRole("Admin"), updateUser);
 router.delete("/users/:id", requireAuth, requireRole("Admin"), deleteUser);
 router.delete("/students/:id", requireAuth, requireRole("Admin"), deleteUser);
 
+// An administrator can set a password directly. This is the recovery path for
+// an account whose owner forgot it; there is no email service to send a reset.
+router.post("/users/:id/password", requireAuth, requireRole("Admin"), async (req, res, next) => {
+  try {
+    const password = (req.body || {}).password;
+    if (!password || String(password).length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters" });
+    }
+    const bcrypt = require("bcryptjs");
+    const hash = await bcrypt.hash(password, 10);
+    const result = await pool.query("UPDATE users SET password = $2 WHERE id = $1 RETURNING id, name, email, role", [req.params.id, hash]);
+    if (!result.rows[0]) return res.status(404).json({ error: "User not found" });
+    const { audit } = require("../middleware/audit");
+    audit("password_set_by_admin", { id: req.params.id, by: req.user.id });
+    return res.json({ user: result.rows[0] });
+  } catch (err) { next(err); }
+});
+
 module.exports = router;

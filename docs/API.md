@@ -10,6 +10,8 @@ are prefixed `/api`. Production endpoints require `Authorization: Bearer <jwt>`.
 | POST | `/api/auth/login` | `{ email, password }` | Returns `{ token, user }` |
 | POST | `/api/auth/register` | `{ name, email, password, role }` | Creates an account |
 | GET | `/api/auth/me` | - | Current user profile |
+| POST | `/api/auth/change-password` | `{ currentPassword, newPassword }` | Signed-in user changes their own password |
+| POST | `/api/users/:id/password` | `{ password }` | Admin recovery when a user forgets their password |
 
 ## Users & students
 

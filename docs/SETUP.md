@@ -128,6 +128,9 @@ psql -d nokj_academy -f database/seeds/dev.sql
 | `npm run dev:api` | Express API on :3000 |
 | `npm test` | integrity + syntax tests |
 | `npm run lint` | JS-style checks |
+| `npm run smoke` (in `backend/`) | API end-to-end, needs no services |
+| `npm run backup` (in `backend/`) | copy the embedded database to a backup folder |
+| `npm run test:load` | 25 concurrent API requests against `NOKJ_API_URL` |
 
 ## Troubleshooting
 

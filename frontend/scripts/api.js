@@ -106,3 +106,23 @@ function apiApplyState(state) {
     try { localStorage.setItem(key, state[key]); } catch (e) { /* storage unavailable */ }
   });
 }
+
+// ------------------------------------------------------------
+// Course rules: outcomes and pauses are stored as rows, so two students
+// working at the same time cannot overwrite each other's records.
+// ------------------------------------------------------------
+
+function apiGetRuleData() {
+  return Promise.all([apiRequest('/api/outcomes'), apiRequest('/api/pauses')])
+    .then(function (results) {
+      return { outcomes: results[0].outcomes || [], pauses: results[1].pauses || [] };
+    });
+}
+
+function apiPutRules(payload) {
+  return apiRequest('/api/rules', { method: 'PUT', body: payload });
+}
+
+function apiRuleAction(path, body) {
+  return apiRequest(path, { method: 'POST', body: body || {} });
+}

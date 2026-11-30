@@ -17,6 +17,7 @@
     "test:i18n": "node tests/run-i18n.cjs",
     "test:rules": "node tests/semester-rules.cjs",
     "test:guest": "node tests/run-guest.cjs",
+    "test:load": "node tests/load-test.cjs",
     "test:all": "node tests/run-tests.cjs && node tests/run-live.cjs && node tests/run-i18n.cjs && node tests/semester-rules.cjs && node tests/run-guest.cjs",
     "lint": "node tests/meta/lint.cjs",
     "build": "npm run build --workspace backend",

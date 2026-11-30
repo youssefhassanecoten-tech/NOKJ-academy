@@ -169,7 +169,25 @@ to somewhere else — an external USB disk, another machine, or object storage:
 
 Stop the API with `sudo systemctl stop nokj-api` before taking a manual copy;
 that lets it flush cleanly. **Never `kill -9` the API** — the server closes the
-database on SIGTERM, which is what writes pending data to disk.
+database on SIGTERM, which is what writes pending data to disk. A helper is
+provided:
+
+```bash
+sudo systemctl stop nokj-api
+cd /srv/nokj/backend && sudo -u nokj npm run backup /mnt/backup
+sudo systemctl start nokj-api
+```
+
+After deployment, probe the API with 25 concurrent requests:
+
+```bash
+cd /srv/nokj && NOKJ_API_URL=https://your-domain.com npm run test:load
+```
+
+For production, set `window.NOKJ_PRODUCTION = true` in
+`frontend/scripts/deploy-config.js`; that hides the demo-account shortcuts and
+the GitHub feedback panel. Auth routes are rate limited and security-relevant
+events are written to the service log (`journalctl -u nokj-api`).
 
 ## 10. Updating
 

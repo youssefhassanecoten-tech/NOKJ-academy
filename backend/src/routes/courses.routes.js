@@ -54,6 +54,17 @@ router.patch("/:id", requireAuth, requireRole("Teacher", "Admin"), async (req, r
       values.push(body.teacherId);
       sets.push("teacher_id = $" + values.length);
     }
+    const ruleFields = {
+      subjectName: "subject_name", groupName: "group_name",
+      semesterStart: "semester_start", semesterLengthDays: "semester_length_days",
+      courseLengthDays: "course_length_days"
+    };
+    for (const field of Object.keys(ruleFields)) {
+      if (body[field] !== undefined) {
+        values.push(body[field] === "" ? null : body[field]);
+        sets.push(ruleFields[field] + " = $" + values.length);
+      }
+    }
     if (sets.length === 0) {
       return res.status(400).json({ error: "No fields to update" });
     }

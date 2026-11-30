@@ -357,6 +357,17 @@
             apiSyncTimer = setTimeout(function() {
               apiSyncTimer = null;
               apiPutState(payload).catch(function() { /* offline: local copy remains */ });
+              // Outcomes and pauses go in as rows, not as part of the whole
+              // database blob, so one student's record cannot erase another's.
+              try {
+                var outcomes = JSON.parse(payload['nokj-homework-outcomes'] || '[]');
+                var pauses = JSON.parse(payload['nokj-pause-requests'] || '[]');
+                outcomes = Array.isArray(outcomes) ? outcomes.filter(function(o) { return o && o.id && o.courseId && o.studentId; }) : [];
+                pauses = Array.isArray(pauses) ? pauses.filter(function(p) { return p && p.id && p.courseId && p.studentId; }) : [];
+                if (outcomes.length || pauses.length) {
+                  apiPutRules({ outcomes: outcomes, pauses: pauses }).catch(function() { /* offline */ });
+                }
+              } catch (e) { /* malformed local data: leave it alone */ }
             }, 300);
           } catch (e) { /* noop */ }
         }

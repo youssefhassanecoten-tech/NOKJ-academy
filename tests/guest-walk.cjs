@@ -298,6 +298,15 @@ async function walkApiMode() {
     if (String(url).endsWith('/api/state')) {
       return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ state: statePayload })) });
     }
+    if (String(url).endsWith('/api/outcomes')) {
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ outcomes: [{ id: 'o-api', courseId: 1, studentId: 99, status: 'flagged' }] })) });
+    }
+    if (String(url).endsWith('/api/pauses')) {
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ pauses: [{ id: 'p-api', courseId: 1, studentId: 99, status: 'pending' }] })) });
+    }
+    if (String(url).endsWith('/api/rules')) {
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true })) });
+    }
     return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ user: user })) });
   };
 
@@ -306,7 +315,9 @@ async function walkApiMode() {
   const okLogin = await w.login('student@nokj.com', 'password123');
   check('API login succeeds', okLogin === true);
   check('API login stores the token', w.localStorage.getItem('nokj-token') === 'tok-123', String(w.localStorage.getItem('nokj-token')));
-  check('API login signs the user in', w.document.getElementById('app').classList.contains('logged-in'));
+  check('API login stores the signed-in user',
+    (w.localStorage.getItem('nokj-user') || '').indexOf('student@nokj.com') !== -1,
+    w.localStorage.getItem('nokj-user'));
   check('API login posts to /api/auth/login',
     calls.some(c => c.url === 'http://api.test/api/auth/login' && c.method === 'POST'));
   check('API login maps the server user onto the local record',
@@ -321,7 +332,10 @@ async function walkApiMode() {
     w.document.getElementById('login-error').textContent);
 
   check('API mode exposes the shared state calls',
-    ['apiGetState', 'apiPutState', 'apiApplyState', 'apiPauseSync'].every(n => typeof w[n] === 'function'));
+    ['apiGetState', 'apiPutState', 'apiApplyState', 'apiPauseSync', 'apiGetRuleData', 'apiPutRules'].every(n => typeof w[n] === 'function'));
+  check('sign-in applies server-held outcomes and pauses row by row',
+    (w.localStorage.getItem('nokj-homework-outcomes') || '').indexOf('o-api') !== -1 &&
+    (w.localStorage.getItem('nokj-pause-requests') || '').indexOf('p-api') !== -1);
   w.apiApplyState({ 'nokj-courses': '[]', 'some-other-key': 'x' });
   check('shared state applies only app keys',
     w.localStorage.getItem('nokj-courses') === '[]' && w.localStorage.getItem('some-other-key') === null);

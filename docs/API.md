@@ -73,6 +73,26 @@ are prefixed `/api`. Production endpoints require `Authorization: Bearer <jwt>`.
 | POST | `/api/budget` | Add entry (admin) |
 | DELETE | `/api/budget/:id` | Delete entry |
 
+## Course rules
+
+Outcomes and pauses are stored as rows. Students only see their own; teachers
+and admins see all. Outcomes can be changed only by the role named in the route.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/outcomes` | List outcomes (filter: `courseId`, `studentId`, `status`) |
+| GET | `/api/pauses` | List pause requests (same filters) |
+| PUT | `/api/rules` | Upsert `{ outcomes: [...], pauses: [...] }` by id |
+| POST | `/api/outcomes/:id/confirm` | Teacher turns a flag into a failure, sets 30-day retention |
+| POST | `/api/outcomes/:id/dismiss` | Teacher closes a flag without failing |
+| POST | `/api/outcomes/:id/restore` | Admin alone can undo a failure |
+| POST | `/api/pauses/:id/decide` | Teacher accepts or declines: `{ accept: true }` |
+| POST | `/api/pauses/:id/resume` | Teacher closes an accepted pause, optionally `{ newGroupId }` |
+
+A group is a course row carrying `groupName`. `PATCH /api/courses/:id` also
+accepts `subjectName`, `groupName`, `semesterStart`, `semesterLengthDays` and
+`courseLengthDays`, so semester settings are per group.
+
 ## Operations and demo state
 
 | Method | Path | Description |

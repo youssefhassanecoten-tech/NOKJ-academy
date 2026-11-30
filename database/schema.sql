@@ -143,6 +143,53 @@ CREATE TABLE IF NOT EXISTS budget_entries (
 );
 
 -- ---------------------------------------------------------------------------
+-- Course rules. A group is a course row carrying a group name, so the semester
+-- settings live on courses and the outcomes/pauses are keyed by course id.
+-- ---------------------------------------------------------------------------
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS subject_name TEXT;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS group_name TEXT;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS semester_start DATE;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS semester_length_days INTEGER;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS course_length_days INTEGER;
+
+CREATE TABLE IF NOT EXISTS homework_outcomes (
+  id            TEXT PRIMARY KEY,
+  course_id     INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  student_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status        TEXT NOT NULL,
+  reason        TEXT,
+  flagged_at    TIMESTAMPTZ,
+  failed_at     TIMESTAMPTZ,
+  auto_failed   BOOLEAN NOT NULL DEFAULT false,
+  confirmed_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  confirmed_at  TIMESTAMPTZ,
+  resolved_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  resolved_at   TIMESTAMPTZ,
+  retain_until  TIMESTAMPTZ,
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_outcomes_course ON homework_outcomes(course_id);
+CREATE INDEX IF NOT EXISTS idx_outcomes_student ON homework_outcomes(student_id);
+
+CREATE TABLE IF NOT EXISTS pause_requests (
+  id              TEXT PRIMARY KEY,
+  course_id       INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  group_id        INTEGER REFERENCES courses(id) ON DELETE SET NULL,
+  student_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status          TEXT NOT NULL DEFAULT 'pending',
+  from_date       DATE,
+  to_date         DATE,
+  note            TEXT,
+  requested_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  decided_at      TIMESTAMPTZ,
+  decided_by      INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  resumed_at      TIMESTAMPTZ,
+  resume_group_id INTEGER REFERENCES courses(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pauses_course ON pause_requests(course_id);
+CREATE INDEX IF NOT EXISTS idx_pauses_student ON pause_requests(student_id);
+
+-- ---------------------------------------------------------------------------
 -- Shared demo state
 --
 -- A quick way to let two browsers work on the same demo: the client stores its

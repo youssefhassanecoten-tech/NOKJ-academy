@@ -4,10 +4,12 @@ const jwt = require("jsonwebtoken");
 const pool = require("../db/pool");
 const config = require("../config");
 const { requireAuth } = require("../middleware/auth");
+const { rateLimit } = require("../middleware/rate-limit");
+const { audit } = require("../middleware/audit");
 
 const router = express.Router();
 
-router.post("/login", async (req, res, next) => {
+router.post("/login", rateLimit(10, 15 * 60 * 1000), async (req, res, next) => {
   try {
     const body = req.body || {};
     if (!body.email || !body.password) {
@@ -25,8 +27,10 @@ router.post("/login", async (req, res, next) => {
       valid = false;
     }
     if (!valid) {
+      audit("login_failed", { email: body.email, ip: req.ip });
       return res.status(401).json({ error: "Invalid email or password" });
     }
+    audit("login_success", { email: body.email, role: user.role, id: user.id });
     const token = jwt.sign(
       { id: user.id, role: user.role, email: user.email },
       config.jwt.secret,
@@ -41,7 +45,7 @@ router.post("/login", async (req, res, next) => {
   }
 });
 
-router.post("/register", async (req, res, next) => {
+router.post("/register", rateLimit(5, 60 * 60 * 1000), async (req, res, next) => {
   try {
     const body = req.body || {};
     if (!body.name || !body.email || !body.password) {
@@ -57,6 +61,7 @@ router.post("/register", async (req, res, next) => {
       "INSERT INTO users (name, email, password, role, status) VALUES ($1, $2, $3, $4, 'Active') RETURNING id, name, email, role, status",
       [body.name, body.email, hash, role]
     );
+    audit("register", { email: body.email, role: role, id: result.rows[0].id });
     return res.status(201).json({ user: result.rows[0] });
   } catch (err) {
     return next(err);

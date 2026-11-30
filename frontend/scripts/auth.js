@@ -32,6 +32,8 @@
       }
 
       function showLoginScreen() {
+        var demoBlock = document.getElementById('login-demo-accounts');
+        if (demoBlock) demoBlock.style.display = window.NOKJ_PRODUCTION ? 'none' : '';
         landingPage.classList.add('hidden');
         loginScreen.classList.remove('hidden');
         loginScreen.classList.add('open');
@@ -225,14 +227,19 @@
         loginError.textContent = '';
         apiPauseSync(true);
         return apiLogin(normaliseEmail(email), password).then(function(user) {
-          return apiGetState().then(function(state) {
+          return Promise.all([apiGetState(), apiGetRuleData()]).then(function(results) {
+            var state = results[0];
+            var rules = results[1];
             apiApplyState(state);
+            if (rules.outcomes.length) localStorage.setItem('nokj-homework-outcomes', JSON.stringify(rules.outcomes));
+            if (rules.pauses.length) localStorage.setItem('nokj-pause-requests', JSON.stringify(rules.pauses));
+            var hasServerData = Object.keys(state).length || rules.outcomes.length || rules.pauses.length;
             localStorage.setItem('nokj-user', JSON.stringify(user));
             // The local arrays were loaded before the server copy arrived, so
             // a reload is the clean way to re-read them. Nothing may call
             // saveData() before that: it would write the stale arrays straight
             // back over the copy we just applied.
-            if (Object.keys(state).length) {
+            if (hasServerData) {
               try { window.location.reload(); } catch (e) { /* headless DOM */ }
               apiPauseSync(false);
               return true;
@@ -505,16 +512,20 @@
             return;
           }
           apiMe().then(function(user) {
-            apiPauseSync(true);
-            try {
-              var local = upsertApiUser(user);
-              currentUser = local;
-              localStorage.setItem('nokj-user', JSON.stringify(local));
-              saveData();
-              showApp(local);
-            } finally {
-              apiPauseSync(false);
-            }
+            return apiGetRuleData().then(function(rules) {
+              if (rules.outcomes.length) localStorage.setItem('nokj-homework-outcomes', JSON.stringify(rules.outcomes));
+              if (rules.pauses.length) localStorage.setItem('nokj-pause-requests', JSON.stringify(rules.pauses));
+              apiPauseSync(true);
+              try {
+                var local = upsertApiUser(user);
+                currentUser = local;
+                localStorage.setItem('nokj-user', JSON.stringify(local));
+                saveData();
+                showApp(local);
+              } finally {
+                apiPauseSync(false);
+              }
+            });
           }).catch(function() {
             apiSetToken('');
             localStorage.removeItem('nokj-user');

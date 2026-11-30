@@ -64,7 +64,9 @@ check('all js in frontend/scripts are loaded', unloadedJs.length === 0, unloaded
 
 // Runtime config must run first, and the API client before anything that
 // calls it, so a deployment can switch the app into API mode by configuration.
+const posDeploy = html.indexOf('scripts/deploy-config.js');
 const posRuntime = html.indexOf('scripts/runtime-config.js');
+check('deployment config loads before runtime config', posDeploy !== -1 && posDeploy < posRuntime, posDeploy + ' vs ' + posRuntime);
 const posApi = html.indexOf('scripts/api.js');
 const posAuth = html.indexOf('scripts/auth.js');
 check('runtime config is the first script', posRuntime !== -1 && posRuntime < html.indexOf('scripts/config.js'), String(posRuntime));

@@ -1,0 +1,30 @@
+# Reverse proxy and automatic HTTPS for a single-server deployment.
+# Copy to /etc/caddy/Caddyfile and set NOKJ_DOMAIN in Caddy's environment,
+# e.g. in /etc/default/caddy:  NOKJ_DOMAIN=example.com
+#
+#   frontend  -> static files from /srv/nokj/frontend
+#   /api/*    -> the Node API (path preserved: routes already start with /api)
+#   /ws       -> the WebRTC signalling hub
+
+{$NOKJ_DOMAIN} {
+    encode gzip
+
+    handle /api/* {
+        reverse_proxy 127.0.0.1:3000
+    }
+
+    handle /ws {
+        reverse_proxy 127.0.0.1:3000
+    }
+
+    handle {
+        root * /srv/nokj/frontend
+        try_files {path} /index.html
+        file_server
+    }
+}
+
+# Send the www variant to the canonical domain.
+www.{$NOKJ_DOMAIN} {
+    redir https://{$NOKJ_DOMAIN}{uri} permanent
+}

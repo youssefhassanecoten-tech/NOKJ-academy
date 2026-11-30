@@ -1,0 +1,28 @@
+[Unit]
+Description=NOKJ Academy API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nokj
+Group=nokj
+WorkingDirectory=/srv/nokj/backend
+
+# Replace the secrets below before enabling the service.
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=JWT_SECRET=CHANGE_ME_TO_A_LONG_RANDOM_STRING
+Environment=CORS_ORIGIN=https://example.com
+Environment=PGLITE_DATA_DIR=/srv/nokj/data
+
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+
+# The API flushes the embedded database on a normal signal. Never kill -9.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

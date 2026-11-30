@@ -72,7 +72,9 @@ PGLITE_DATA_DIR=/srv/nokj/data npm start
 
 This is the low-memory setup for a small server (a 2 GB Raspberry Pi handles 25
 light users comfortably): no Docker, no separate database process, just Node and
-Caddy. Put the data directory on an SSD rather than an SD card.
+Caddy. Put the data directory on an SSD rather than an SD card. For a complete
+walkthrough including Raspberry Pi Imager settings, Caddy, systemd and DNS, see
+[Raspberry Pi deployment](DEPLOY-PI.md).
 
 Stop the API with a normal signal (`systemctl stop`, or Ctrl-C), not `kill -9`:
 the server closes the database on SIGTERM/SIGINT, which is what flushes the

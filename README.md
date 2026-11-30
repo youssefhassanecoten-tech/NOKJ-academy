@@ -109,6 +109,7 @@ See [docs/SETUP.md](docs/SETUP.md) for details.
 - [Setup](docs/SETUP.md)
 - [User guide](docs/USER-GUIDE.md)
 - [Contributing](docs/CONTRIBUTING.md)
+- [Raspberry Pi deployment](docs/DEPLOY-PI.md)
 - [Changelog](docs/CHANGELOG.md)
 
 ## License

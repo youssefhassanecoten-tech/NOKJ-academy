@@ -319,6 +319,8 @@
         return result;
       }
 
+      var apiSyncTimer = null;
+
       function saveData() {
         var payload = {};
         NOKJ_STORE_KEYS.forEach(function(pair) {
@@ -342,6 +344,21 @@
           try { sessionStorage.setItem('nokj-save-failed', '1'); } catch (e) { /* storage unavailable */ }
         } else {
           try { sessionStorage.removeItem('nokj-save-failed'); } catch (e2) { /* noop */ }
+        }
+
+        // API mode: write the same payload through to the shared demo state.
+        // Paused during sign-in so a browser's stale local copy cannot
+        // overwrite the server before it has been replaced by the server copy.
+        if (typeof apiSyncIsPaused === 'function' && !apiSyncIsPaused() &&
+            typeof apiEnabled === 'function' && apiEnabled() &&
+            typeof apiToken === 'function' && apiToken()) {
+          try {
+            if (apiSyncTimer) clearTimeout(apiSyncTimer);
+            apiSyncTimer = setTimeout(function() {
+              apiSyncTimer = null;
+              apiPutState(payload).catch(function() { /* offline: local copy remains */ });
+            }, 300);
+          } catch (e) { /* noop */ }
         }
       }
 

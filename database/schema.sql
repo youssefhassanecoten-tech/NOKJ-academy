@@ -143,6 +143,19 @@ CREATE TABLE IF NOT EXISTS budget_entries (
 );
 
 -- ---------------------------------------------------------------------------
+-- Shared demo state
+--
+-- A quick way to let two browsers work on the same demo: the client stores its
+-- whole local database here as JSON. It is last-write-wins and is NOT the long
+-- term data layer -- the entity tables above are that. See docs/SETUP.md.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS app_state (
+  key         TEXT PRIMARY KEY,
+  value       JSONB NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ---------------------------------------------------------------------------
 -- Indexes
 -- ---------------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);

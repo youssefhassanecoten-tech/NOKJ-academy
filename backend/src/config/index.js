@@ -14,6 +14,9 @@ const config = {
   port: Number(process.env.PORT) || 3000,
   corsOrigin: process.env.CORS_ORIGIN || "http://localhost:8080",
   db: {
+    // Without PGHOST there is no PostgreSQL to connect to, so use the embedded
+    // engine. Setting PGHOST (or DB_DRIVER=postgres) selects the real driver.
+    driver: process.env.DB_DRIVER || (process.env.PGHOST ? "postgres" : "pglite"),
     host: process.env.PGHOST || "localhost",
     port: Number(process.env.PGPORT) || 5432,
     user: process.env.PGUSER || "nokj",

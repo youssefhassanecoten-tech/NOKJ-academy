@@ -25,8 +25,10 @@ backend is needed.
 ## API mode (server-checked accounts)
 
 Point the app at the API and sign-in, registration and sessions go to the
-backend instead of the local copy. Course, homework and grade data still lives
-in `localStorage` for now.
+backend instead of the local copy. The app also writes its whole local database
+to the server (`GET`/`PUT /api/state`), so two browsers can work on the same
+demo. That sync is last-write-wins and is a demo shortcut, not the long-term
+data layer — the entity endpoints in `docs/API.md` are that.
 
 Add this to `frontend/index.html`, or set the globals before the scripts run:
 
@@ -52,6 +54,32 @@ npm run dev:api
 ```
 
 The API listens on http://localhost:3000 (see `PORT`).
+
+### With no database installation
+
+If `PGHOST` is not set, the API uses PGlite: a real PostgreSQL engine compiled
+to WebAssembly that runs inside the API process. It applies
+`database/schema.sql` and `database/seeds/dev.sql` at startup, so there is no
+Postgres server, Docker, or `db:init` step. Set `PGHOST=postgres` (or
+`DB_DRIVER=postgres`) to use a real PostgreSQL instead, as Docker Compose does.
+
+Check it in one command:
+
+```bash
+npm run smoke          # health, login, courses, shared state
+```
+
+### Run a shared-data demo on one machine
+
+1. `npm run dev:api` — API on :3000 with the embedded database.
+2. Add `<meta name="nokj-api-base" content="http://localhost:3000">` to
+   `frontend/index.html`, then serve the frontend (`npx serve frontend -l 8080`).
+3. Sign in as the teacher in one browser and as the student in another. The
+   teacher's changes are written to the server; the student picks them up when
+   they sign in.
+
+Remember that `/api/state` is last-write-wins: refresh a browser after another
+one has made changes, and do not rely on it for concurrent edits.
 
 ## Full stack with Docker
 

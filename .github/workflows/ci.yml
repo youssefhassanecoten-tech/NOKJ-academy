@@ -64,17 +64,6 @@ jobs:
           set -e
           for f in $(find src scripts -name '*.js' -o -name '*.cjs'); do node --check "$f"; done
 
-      - name: CI smoke (boot, then health check)
+      - name: API smoke (health, login, courses, shared state)
         working-directory: backend
-        env:
-          PORT: 3999
-          NODE_ENV: test
-          JWT_SECRET: test-secret
-        run: |
-          node src/server.js &
-          PID=$!
-          sleep 2
-          # Health does not touch the database, so this fails if the server
-          # does not boot. `-f` makes curl exit non-zero on a bad status.
-          curl -sf http://localhost:3999/api/health
-          kill $PID
+        run: npm run smoke

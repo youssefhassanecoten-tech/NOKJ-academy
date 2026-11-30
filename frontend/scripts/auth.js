@@ -223,15 +223,30 @@
 
       function apiLoginFlow(email, password) {
         loginError.textContent = '';
+        apiPauseSync(true);
         return apiLogin(normaliseEmail(email), password).then(function(user) {
-          var local = upsertApiUser(user);
-          currentUser = local;
-          localStorage.setItem('nokj-user', JSON.stringify(local));
-          saveData();
-          showApp(local);
-          loginError.textContent = '';
-          return true;
+          return apiGetState().then(function(state) {
+            apiApplyState(state);
+            localStorage.setItem('nokj-user', JSON.stringify(user));
+            // The local arrays were loaded before the server copy arrived, so
+            // a reload is the clean way to re-read them. Nothing may call
+            // saveData() before that: it would write the stale arrays straight
+            // back over the copy we just applied.
+            if (Object.keys(state).length) {
+              try { window.location.reload(); } catch (e) { /* headless DOM */ }
+              apiPauseSync(false);
+              return true;
+            }
+            var local = upsertApiUser(user);
+            currentUser = local;
+            apiPauseSync(false);
+            saveData();
+            showApp(local);
+            loginError.textContent = '';
+            return true;
+          });
         }).catch(function(err) {
+          apiPauseSync(false);
           loginError.textContent = tr(err && err.status === 401
             ? 'Invalid email or password. Please try again.'
             : 'Could not reach the server. Please try again.');
@@ -490,11 +505,16 @@
             return;
           }
           apiMe().then(function(user) {
-            var local = upsertApiUser(user);
-            currentUser = local;
-            localStorage.setItem('nokj-user', JSON.stringify(local));
-            saveData();
-            showApp(local);
+            apiPauseSync(true);
+            try {
+              var local = upsertApiUser(user);
+              currentUser = local;
+              localStorage.setItem('nokj-user', JSON.stringify(local));
+              saveData();
+              showApp(local);
+            } finally {
+              apiPauseSync(false);
+            }
           }).catch(function() {
             apiSetToken('');
             localStorage.removeItem('nokj-user');

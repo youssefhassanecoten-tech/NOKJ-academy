@@ -280,6 +280,7 @@ async function walkApiMode() {
 
   const calls = [];
   let mode = 'ok';
+  let statePayload = {};
   const user = { id: 99, name: 'Server Student', email: 'student@nokj.com', role: 'Student' };
   w.NOKJ_API_BASE = 'http://api.test';
   w.fetch = function (url, options) {
@@ -293,6 +294,9 @@ async function walkApiMode() {
     }
     if (String(url).endsWith('/api/auth/login')) {
       return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ token: 'tok-123', user: user })) });
+    }
+    if (String(url).endsWith('/api/state')) {
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ state: statePayload })) });
     }
     return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ user: user })) });
   };
@@ -316,7 +320,23 @@ async function walkApiMode() {
     (w.document.getElementById('login-error').textContent || '').length > 0,
     w.document.getElementById('login-error').textContent);
 
-  check('API mode raises no runtime errors', errors.length === 0, errors.join(' | '));
+  check('API mode exposes the shared state calls',
+    ['apiGetState', 'apiPutState', 'apiApplyState', 'apiPauseSync'].every(n => typeof w[n] === 'function'));
+  w.apiApplyState({ 'nokj-courses': '[]', 'some-other-key': 'x' });
+  check('shared state applies only app keys',
+    w.localStorage.getItem('nokj-courses') === '[]' && w.localStorage.getItem('some-other-key') === null);
+
+  // A server copy must not be overwritten by the arrays the app loaded before
+  // signing in. jsdom cannot navigate, so its "reload" notice is expected.
+  mode = 'ok';
+  statePayload = { 'nokj-courses': '[{"id":777,"name":"SHARED"}]' };
+  await w.login('student@nokj.com', 'password123');
+  check('sign-in applies the server copy before any local save',
+    (w.localStorage.getItem('nokj-courses') || '').indexOf('SHARED') !== -1,
+    w.localStorage.getItem('nokj-courses'));
+
+  const realErrors = errors.filter(e => !/Not implemented: navigation/.test(e));
+  check('API mode raises no runtime errors', realErrors.length === 0, realErrors.join(' | '));
 }
 
 // ---------------------------------------------------------------

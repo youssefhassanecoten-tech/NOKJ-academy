@@ -79,3 +79,30 @@ function apiRegister(payload) {
 function apiMe() {
   return apiRequest('/api/auth/me').then(function (data) { return data.user; });
 }
+
+// ------------------------------------------------------------
+// Shared demo state
+//
+// The quickest way to let two browsers work on the same demo: the whole local
+// database is stored server-side as JSON. This is last-write-wins, not a real
+// data layer - the entity endpoints in docs/API.md are the long-term path.
+// ------------------------------------------------------------
+
+var apiSyncPaused = false;
+function apiPauseSync(value) { apiSyncPaused = !!value; }
+function apiSyncIsPaused() { return apiSyncPaused; }
+
+function apiGetState() {
+  return apiRequest('/api/state').then(function (data) { return data.state || {}; });
+}
+
+function apiPutState(state) {
+  return apiRequest('/api/state', { method: 'PUT', body: { state: state } });
+}
+
+function apiApplyState(state) {
+  Object.keys(state).forEach(function (key) {
+    if (!/^nokj-/.test(key) || state[key] === undefined || state[key] === null) return;
+    try { localStorage.setItem(key, state[key]); } catch (e) { /* storage unavailable */ }
+  });
+}

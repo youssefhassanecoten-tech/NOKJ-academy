@@ -8,9 +8,11 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "build": "node -e \"console.log('no build step')\"",
-    "db:init": "node scripts/db-init.cjs"
+    "db:init": "node scripts/db-init.cjs",
+    "smoke": "node scripts/smoke.cjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

@@ -31,13 +31,17 @@ All-in-one learning platform for schools: live classes, homework and tests, grad
   courses, homework or grades.
 - **Accounts can already come from the backend.** Set `NOKJ_API_BASE` (or a
   `<meta name="nokj-api-base">` tag) and sign-in, registration and sessions are
-  checked by the API with a JWT. Course, homework, test and grade data is still
-  local; wiring those endpoints is the remaining step to a multi-user product.
+  checked by the API with a JWT. The app also writes its local database to the
+  server, so two browsers can share a demo (last-write-wins). The API runs with
+  **no database installation** — it uses an embedded PostgreSQL engine unless
+  `PGHOST` is set. Entity endpoints for course rules are still the remaining
+  step to a production data layer.
 - **Live classrooms** use a WebRTC mesh with the signalling hub on `/ws`. They
   need the backend running and `NOKJ_SIGNALING_URL` (derived from the API base
   when unset) pointed at it.
-- **Verification:** 527 automated checks (static, live, course rules, seeded
-  course, guest walk, API mode) plus a Russian coverage audit. The world map now
+- **Verification:** 530 automated checks (static, live, course rules, seeded
+  course, guest walk, API mode) plus a Russian coverage audit and an API smoke
+  test that needs no services. The world map now
   loads in a real browser engine; that check found and fixed a missing glyph
   source, and a visual pass is still recommended.
 

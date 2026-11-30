@@ -73,6 +73,19 @@ are prefixed `/api`. Production endpoints require `Authorization: Bearer <jwt>`.
 | POST | `/api/budget` | Add entry (admin) |
 | DELETE | `/api/budget/:id` | Delete entry |
 
+## Operations and demo state
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/health` | Liveness; does not touch the database, so it answers while the database starts |
+| GET | `/api/state` | Shared demo state: `{ state: { "nokj-*": "<json string>" } }` (any signed-in user) |
+| PUT | `/api/state` | Merge shared demo state. Send `{ state: { ... } }`. Only `nokj-*` keys are accepted |
+
+`/api/state` is a last-write-wins shortcut used to let browsers share a demo.
+It is not a replacement for the entity endpoints above; concurrent editors can
+overwrite each other. Course rules (semesters, groups, outcomes, pauses) are
+still stored client-side and carried through this endpoint.
+
 ## Error format
 
 ```json

@@ -143,6 +143,16 @@ CREATE TABLE IF NOT EXISTS budget_entries (
 );
 
 -- ---------------------------------------------------------------------------
+-- Row-level storage for the four collections students and teachers contend on.
+-- `data` holds the complete browser record so a round trip loses nothing;
+-- the key columns stay queryable for the older entity endpoints.
+-- ---------------------------------------------------------------------------
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS data JSONB;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS data JSONB;
+ALTER TABLE task_submissions ADD COLUMN IF NOT EXISTS data JSONB;
+ALTER TABLE grades ADD COLUMN IF NOT EXISTS data JSONB;
+
+-- ---------------------------------------------------------------------------
 -- Course rules. A group is a course row carrying a group name, so the semester
 -- settings live on courses and the outcomes/pauses are keyed by course id.
 -- ---------------------------------------------------------------------------

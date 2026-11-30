@@ -227,13 +227,19 @@
         loginError.textContent = '';
         apiPauseSync(true);
         return apiLogin(normaliseEmail(email), password).then(function(user) {
-          return Promise.all([apiGetState(), apiGetRuleData()]).then(function(results) {
+          return Promise.all([apiGetState(), apiGetRuleData(), apiGetEntities()]).then(function(results) {
             var state = results[0];
             var rules = results[1];
+            var entities = results[2];
             apiApplyState(state);
             if (rules.outcomes.length) localStorage.setItem('nokj-homework-outcomes', JSON.stringify(rules.outcomes));
             if (rules.pauses.length) localStorage.setItem('nokj-pause-requests', JSON.stringify(rules.pauses));
-            var hasServerData = Object.keys(state).length || rules.outcomes.length || rules.pauses.length;
+            if (entities.courses.length) localStorage.setItem('nokj-courses', JSON.stringify(entities.courses));
+            if (entities.tasks.length) localStorage.setItem('nokj-tasks', JSON.stringify(entities.tasks));
+            if (entities.submissions.length) localStorage.setItem('nokj-submissions', JSON.stringify(entities.submissions));
+            if (entities.grades.length) localStorage.setItem('nokj-grades', JSON.stringify(entities.grades));
+            var hasServerData = Object.keys(state).length || rules.outcomes.length || rules.pauses.length ||
+              entities.courses.length || entities.tasks.length || entities.submissions.length || entities.grades.length;
             localStorage.setItem('nokj-user', JSON.stringify(user));
             // The local arrays were loaded before the server copy arrived, so
             // a reload is the clean way to re-read them. Nothing may call
@@ -512,9 +518,15 @@
             return;
           }
           apiMe().then(function(user) {
-            return apiGetRuleData().then(function(rules) {
+            return Promise.all([apiGetRuleData(), apiGetEntities()]).then(function(results) {
+              var rules = results[0];
+              var entities = results[1];
               if (rules.outcomes.length) localStorage.setItem('nokj-homework-outcomes', JSON.stringify(rules.outcomes));
               if (rules.pauses.length) localStorage.setItem('nokj-pause-requests', JSON.stringify(rules.pauses));
+              if (entities.courses.length) localStorage.setItem('nokj-courses', JSON.stringify(entities.courses));
+              if (entities.tasks.length) localStorage.setItem('nokj-tasks', JSON.stringify(entities.tasks));
+              if (entities.submissions.length) localStorage.setItem('nokj-submissions', JSON.stringify(entities.submissions));
+              if (entities.grades.length) localStorage.setItem('nokj-grades', JSON.stringify(entities.grades));
               apiPauseSync(true);
               try {
                 var local = upsertApiUser(user);

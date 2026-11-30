@@ -73,6 +73,21 @@ are prefixed `/api`. Production endpoints require `Authorization: Bearer <jwt>`.
 | POST | `/api/budget` | Add entry (admin) |
 | DELETE | `/api/budget/:id` | Delete entry |
 
+## Row-level entities
+
+Courses, homework, submissions and grades are upserted by ID, so two users
+adding different rows cannot overwrite each other. The browser sends the
+complete record, which the server keeps in a JSON column alongside the queryable
+key columns. Students may only write their own submissions.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/entities` | `{ courses, tasks, submissions, grades }` (students see only their submissions) |
+| PUT | `/api/entities` | Upsert any of those four arrays by row ID |
+
+This is now the concurrency-safe path for the four collections. The older
+`/api/*` entity routes remain for direct use.
+
 ## Course rules
 
 Outcomes and pauses are stored as rows. Students only see their own; teachers

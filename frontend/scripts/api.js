@@ -126,3 +126,20 @@ function apiPutRules(payload) {
 function apiRuleAction(path, body) {
   return apiRequest(path, { method: 'POST', body: body || {} });
 }
+
+// Courses, homework, submissions and grades are upserted by row ID. Fetching
+// them on sign-in replaces the four localStorage collections with server rows.
+function apiGetEntities() {
+  return apiRequest('/api/entities').then(function (data) {
+    return {
+      courses: data.courses || [],
+      tasks: data.tasks || [],
+      submissions: data.submissions || [],
+      grades: data.grades || []
+    };
+  });
+}
+
+function apiPutEntities(payload) {
+  return apiRequest('/api/entities', { method: 'PUT', body: payload });
+}

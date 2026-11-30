@@ -368,6 +368,35 @@
                   apiPutRules({ outcomes: outcomes, pauses: pauses }).catch(function() { /* offline */ });
                 }
               } catch (e) { /* malformed local data: leave it alone */ }
+              // Courses, homework, submissions and grades go up as rows too.
+              // Students only own their submissions; the server rejects the
+              // rest, so do not even send those collections for them.
+              try {
+                function parseRows(key, empty) {
+                  var parsed;
+                  try { parsed = JSON.parse(payload[key] || empty); } catch (e) { parsed = null; }
+                  // Submissions and grades are keyed objects ("task-student",
+                  // "student-course"); courses and tasks are arrays.
+                  if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
+                    return Object.keys(parsed).map(function(k) {
+                      var row = parsed[k] && typeof parsed[k] === 'object' ? parsed[k] : { value: parsed[k] };
+                      return Object.assign({ id: k }, row);
+                    });
+                  }
+                  return Array.isArray(parsed) ? parsed : [];
+                }
+                var role = (typeof currentUser !== 'undefined' && currentUser && currentUser.role) || '';
+                var entityPayload = { submissions: parseRows('nokj-submissions', '{}') };
+                if (role === 'Teacher' || role === 'Admin') {
+                  entityPayload.courses = parseRows('nokj-courses', '[]');
+                  entityPayload.tasks = parseRows('nokj-tasks', '[]');
+                  entityPayload.grades = parseRows('nokj-grades', '{}');
+                }
+                if (entityPayload.submissions.length || (entityPayload.courses || []).length ||
+                    (entityPayload.tasks || []).length || (entityPayload.grades || []).length) {
+                  apiPutEntities(entityPayload).catch(function() { /* offline */ });
+                }
+              } catch (e) { /* malformed local data: leave it alone */ }
             }, 300);
           } catch (e) { /* noop */ }
         }

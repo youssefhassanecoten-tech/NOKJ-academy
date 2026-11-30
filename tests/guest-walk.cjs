@@ -307,6 +307,14 @@ async function walkApiMode() {
     if (String(url).endsWith('/api/rules')) {
       return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true })) });
     }
+    if (String(url).endsWith('/api/entities')) {
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({
+        courses: [{ id: 9001, name: 'API course' }],
+        tasks: [{ id: 9002, title: 'API homework', type: 'homework' }],
+        submissions: [{ id: '9002-99', answer: 'done' }],
+        grades: [{ id: '99-9001', grade: 88 }]
+      })) });
+    }
     return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ user: user })) });
   };
 
@@ -332,7 +340,13 @@ async function walkApiMode() {
     w.document.getElementById('login-error').textContent);
 
   check('API mode exposes the shared state calls',
-    ['apiGetState', 'apiPutState', 'apiApplyState', 'apiPauseSync', 'apiGetRuleData', 'apiPutRules'].every(n => typeof w[n] === 'function'));
+    ['apiGetState', 'apiPutState', 'apiApplyState', 'apiPauseSync', 'apiGetRuleData',
+      'apiPutRules', 'apiGetEntities', 'apiPutEntities'].every(n => typeof w[n] === 'function'));
+  check('sign-in applies server-held courses, homework, submissions and grades',
+    (w.localStorage.getItem('nokj-courses') || '').indexOf('API course') !== -1 &&
+    (w.localStorage.getItem('nokj-tasks') || '').indexOf('API homework') !== -1 &&
+    (w.localStorage.getItem('nokj-submissions') || '').indexOf('9002-99') !== -1 &&
+    (w.localStorage.getItem('nokj-grades') || '').indexOf('88') !== -1);
   check('sign-in applies server-held outcomes and pauses row by row',
     (w.localStorage.getItem('nokj-homework-outcomes') || '').indexOf('o-api') !== -1 &&
     (w.localStorage.getItem('nokj-pause-requests') || '').indexOf('p-api') !== -1);
@@ -345,8 +359,8 @@ async function walkApiMode() {
   mode = 'ok';
   statePayload = { 'nokj-courses': '[{"id":777,"name":"SHARED"}]' };
   await w.login('student@nokj.com', 'password123');
-  check('sign-in applies the server copy before any local save',
-    (w.localStorage.getItem('nokj-courses') || '').indexOf('SHARED') !== -1,
+  check('row-level entities take precedence over the state blob',
+    (w.localStorage.getItem('nokj-courses') || '').indexOf('API course') !== -1,
     w.localStorage.getItem('nokj-courses'));
 
   const realErrors = errors.filter(e => !/Not implemented: navigation/.test(e));

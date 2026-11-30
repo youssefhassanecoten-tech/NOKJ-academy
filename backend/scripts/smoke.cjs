@@ -91,7 +91,33 @@ async function request(route, options) {
   });
   if (decided.pause.status !== 'accepted') throw new Error('teacher could not accept the pause');
 
-  console.log('API smoke passed: health, login, courses, shared state, course rules');
+  // Row-level entity storage: a teacher writes a course, homework and grade,
+  // a student writes their own submission, and each row survives a read-back.
+  const entityCourseId = 9001;
+  const entityTaskId = 9002;
+  await request('/api/entities', {
+    method: 'PUT', headers,
+    body: JSON.stringify({
+      courses: [{ id: entityCourseId, name: 'Entity smoke course', teacherId: login.user.id, groupName: 'A' }],
+      tasks: [{ id: entityTaskId, title: 'Entity homework', type: 'homework', courseId: entityCourseId }],
+      grades: [{ id: student.user.id + '-' + entityCourseId, studentId: student.user.id, courseId: entityCourseId, grade: 88 }]
+    })
+  });
+  await request('/api/entities', {
+    method: 'PUT', headers: studentHeaders,
+    body: JSON.stringify({ submissions: [{
+      id: entityTaskId + '-' + student.user.id, answer: 'done', studentId: student.user.id, taskId: entityTaskId
+    }] })
+  });
+  const entities = await request('/api/entities', { headers: studentHeaders });
+  if (!entities.courses.some(c => c.id === entityCourseId) ||
+      !entities.tasks.some(t => t.id === entityTaskId) ||
+      !entities.submissions.some(s => s.id === entityTaskId + '-' + student.user.id) ||
+      !entities.grades.some(g => g.id === student.user.id + '-' + entityCourseId)) {
+    throw new Error('entity rows did not round trip');
+  }
+
+  console.log('API smoke passed: health, login, courses, state, rules, entities');
   server.kill();
   process.exit(0);
 })().catch(err => {

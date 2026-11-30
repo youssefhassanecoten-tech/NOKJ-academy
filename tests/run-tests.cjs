@@ -79,6 +79,14 @@ check('api client sends the bearer token', /'Bearer ' \+ token/.test(apiSrc), ''
 // finishes loading the style and the block stays on "Loading the map...".
 const mapSrc = fs.readFileSync(path.join(SCRIPTS_DIR, 'modules', 'task-blocks-map.js'), 'utf8');
 check('world map style declares a glyph source', /glyphs:\s*p\.glyphs\s*\|\|/.test(mapSrc), '');
+check('world map loads its library locally, not from a CDN',
+  /mapVendorUrl/.test(mapSrc) && !/unpkg\.com/.test(mapSrc), '');
+check('world map fonts are bundled locally',
+  !/fonts\.openmaptiles\.org/.test(mapSrc) &&
+  fs.existsSync(path.join(ROOT, 'frontend', 'vendor', 'maplibre-gl', 'fonts', 'Open Sans Regular', '1024-1279.pbf')), '');
+check('bundled map library files exist',
+  fs.existsSync(path.join(ROOT, 'frontend', 'vendor', 'maplibre-gl', 'maplibre-gl.js')) &&
+  fs.existsSync(path.join(ROOT, 'frontend', 'vendor', 'maplibre-gl', 'maplibre-gl.css')), '');
 
 console.log('== DOM id integrity ==');
 const ids = new Set();

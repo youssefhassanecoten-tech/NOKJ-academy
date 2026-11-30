@@ -18,8 +18,17 @@
 //  elevation. A teacher can point all three elsewhere if they prefer.
 // ============================================================
 
-  var MAPLIBRE_SRC = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
-  var MAPLIBRE_CSS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+  // Bundled locally: the map must work on a school network in Russia without
+  // depending on a foreign CDN being reachable or whitelisted. Resolve the
+  // path from this script so it works from both index.html and suite/.
+  function mapVendorUrl(file) {
+    var script = document.currentScript && document.currentScript.src;
+    if (script) return script.replace(/[^\/]*$/, '') + '../../vendor/maplibre-gl/' + file;
+    return 'vendor/maplibre-gl/' + file;
+  }
+  var MAPLIBRE_SRC = mapVendorUrl('maplibre-gl.js');
+  var MAPLIBRE_CSS = mapVendorUrl('maplibre-gl.css');
+  var MAP_GLYPHS = mapVendorUrl('fonts/{fontstack}/{range}.pbf');
 
   // Keyless, open-data sources. Usage policies vary, so all three are
   // replaceable from the inspector.
@@ -208,7 +217,7 @@
         // Symbol layers (the point labels) need a glyph source or the style
         // never finishes loading. OpenMapTiles hosts the Open Sans faces the
         // default font stack asks for, and it is keyless.
-        glyphs: p.glyphs || 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
+        glyphs: p.glyphs || MAP_GLYPHS,
         sources: {
           base: { type: 'raster', tiles: [p.baseTiles || MAP_TILES.base.url], tileSize: 256, attribution: MAP_TILES.base.attribution },
           points: { type: 'geojson', data: pointsToGeoJSON(pointList()) }

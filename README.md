@@ -43,7 +43,9 @@ All-in-one learning platform for schools: live classes, homework and tests, grad
   course, guest walk, API mode) plus a Russian coverage audit and an API smoke
   test that needs no services. The world map now
   loads in a real browser engine; that check found and fixed a missing glyph
-  source, and a visual pass is still recommended.
+  source. Its library and fonts are bundled locally so it works without a
+  foreign CDN; only the map tiles are fetched from OpenStreetMap. A visual pass
+  is still recommended.
 
 ## Tech stack
 

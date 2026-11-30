@@ -227,10 +227,11 @@
         loginError.textContent = '';
         apiPauseSync(true);
         return apiLogin(normaliseEmail(email), password).then(function(user) {
-          return Promise.all([apiGetState(), apiGetRuleData(), apiGetEntities()]).then(function(results) {
+          return Promise.all([apiGetState(), apiGetRuleData(), apiGetEntities(), apiGetPendingTeachers()]).then(function(results) {
             var state = results[0];
             var rules = results[1];
             var entities = results[2];
+            var pending = results[3];
             apiApplyState(state);
             if (rules.outcomes.length) localStorage.setItem('nokj-homework-outcomes', JSON.stringify(rules.outcomes));
             if (rules.pauses.length) localStorage.setItem('nokj-pause-requests', JSON.stringify(rules.pauses));
@@ -238,8 +239,10 @@
             if (entities.tasks.length) localStorage.setItem('nokj-tasks', JSON.stringify(entities.tasks));
             if (entities.submissions.length) localStorage.setItem('nokj-submissions', JSON.stringify(entities.submissions));
             if (entities.grades.length) localStorage.setItem('nokj-grades', JSON.stringify(entities.grades));
+            if (pending.length) localStorage.setItem('nokj-pending-teachers', JSON.stringify(pending));
             var hasServerData = Object.keys(state).length || rules.outcomes.length || rules.pauses.length ||
-              entities.courses.length || entities.tasks.length || entities.submissions.length || entities.grades.length;
+              entities.courses.length || entities.tasks.length || entities.submissions.length ||
+              entities.grades.length || pending.length;
             localStorage.setItem('nokj-user', JSON.stringify(user));
             // The local arrays were loaded before the server copy arrived, so
             // a reload is the clean way to re-read them. Nothing may call
@@ -270,9 +273,25 @@
 
       function apiRegisterFlow(name, email, password, role) {
         if (role === 'Teacher') {
-          registerError.textContent = tr('Teacher accounts are created by an administrator.');
-          setLanguage(currentLang);
-          return false;
+          if (String(password || '').length < 6) {
+            registerError.textContent = tr('Password must be at least 6 characters.');
+            setLanguage(currentLang);
+            return false;
+          }
+          return apiRegisterTeacher({
+            id: generateId(), name: name, email: normaliseEmail(email), password: password
+          }).then(function() {
+            registerError.textContent = '';
+            showLoginScreen();
+            alert(tr('Your teacher application was submitted and is pending admin approval.'));
+            return true;
+          }).catch(function(err) {
+            registerError.textContent = tr(err && err.status === 409
+              ? 'Email already registered. Please sign in.'
+              : 'Could not create the account. Please try again.');
+            setLanguage(currentLang);
+            return false;
+          });
         }
         if (String(password || '').length < 6) {
           registerError.textContent = tr('Password must be at least 6 characters.');
@@ -518,15 +537,17 @@
             return;
           }
           apiMe().then(function(user) {
-            return Promise.all([apiGetRuleData(), apiGetEntities()]).then(function(results) {
+            return Promise.all([apiGetRuleData(), apiGetEntities(), apiGetPendingTeachers()]).then(function(results) {
               var rules = results[0];
               var entities = results[1];
+              var pending = results[2];
               if (rules.outcomes.length) localStorage.setItem('nokj-homework-outcomes', JSON.stringify(rules.outcomes));
               if (rules.pauses.length) localStorage.setItem('nokj-pause-requests', JSON.stringify(rules.pauses));
               if (entities.courses.length) localStorage.setItem('nokj-courses', JSON.stringify(entities.courses));
               if (entities.tasks.length) localStorage.setItem('nokj-tasks', JSON.stringify(entities.tasks));
               if (entities.submissions.length) localStorage.setItem('nokj-submissions', JSON.stringify(entities.submissions));
               if (entities.grades.length) localStorage.setItem('nokj-grades', JSON.stringify(entities.grades));
+              if (pending.length) localStorage.setItem('nokj-pending-teachers', JSON.stringify(pending));
               apiPauseSync(true);
               try {
                 var local = upsertApiUser(user);

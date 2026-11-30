@@ -10,6 +10,7 @@ const usersRoutes = require("./users.routes");
 const stateRoutes = require("./state.routes");
 const rulesRoutes = require("./rules.routes");
 const entitiesRoutes = require("./entities.routes");
+const teacherApprovalRoutes = require("./teacher-approval.routes");
 
 const router = express.Router();
 
@@ -17,6 +18,7 @@ const router = express.Router();
 // database is still starting. Deployments should check this, not a data route.
 router.get("/health", (req, res) => res.json({ ok: true }));
 
+router.use("/", teacherApprovalRoutes);
 router.use("/", entitiesRoutes);
 router.use("/", rulesRoutes);
 router.use("/", stateRoutes);

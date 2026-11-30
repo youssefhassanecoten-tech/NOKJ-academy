@@ -143,6 +143,20 @@ CREATE TABLE IF NOT EXISTS budget_entries (
 );
 
 -- ---------------------------------------------------------------------------
+-- Teacher applications awaiting admin approval. The chosen password is kept
+-- as a hash, so approving the account does not need to email a plaintext one.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pending_teachers (
+  id            TEXT PRIMARY KEY,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  data          JSONB NOT NULL DEFAULT '{}'::jsonb,
+  applied_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  status        TEXT NOT NULL DEFAULT 'pending'
+);
+
+-- ---------------------------------------------------------------------------
 -- Row-level storage for the four collections students and teachers contend on.
 -- `data` holds the complete browser record so a round trip loses nothing;
 -- the key columns stay queryable for the older entity endpoints.

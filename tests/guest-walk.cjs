@@ -307,6 +307,12 @@ async function walkApiMode() {
     if (String(url).endsWith('/api/rules')) {
       return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true })) });
     }
+    if (String(url).endsWith('/api/pending-teachers')) {
+      return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ pending: [] })) });
+    }
+    if (String(url).endsWith('/api/register-teacher')) {
+      return Promise.resolve({ ok: true, status: 201, text: () => Promise.resolve(JSON.stringify({ pending: { id: 't-api' } })) });
+    }
     if (String(url).endsWith('/api/entities')) {
       return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({
         courses: [{ id: 9001, name: 'API course' }],
@@ -341,7 +347,8 @@ async function walkApiMode() {
 
   check('API mode exposes the shared state calls',
     ['apiGetState', 'apiPutState', 'apiApplyState', 'apiPauseSync', 'apiGetRuleData',
-      'apiPutRules', 'apiGetEntities', 'apiPutEntities'].every(n => typeof w[n] === 'function'));
+      'apiPutRules', 'apiGetEntities', 'apiPutEntities', 'apiRegisterTeacher',
+      'apiGetPendingTeachers', 'apiApproveTeacher'].every(n => typeof w[n] === 'function'));
   check('sign-in applies server-held courses, homework, submissions and grades',
     (w.localStorage.getItem('nokj-courses') || '').indexOf('API course') !== -1 &&
     (w.localStorage.getItem('nokj-tasks') || '').indexOf('API homework') !== -1 &&

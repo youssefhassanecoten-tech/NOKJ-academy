@@ -634,6 +634,9 @@
       function approveTeacher(id) {
         var idx = pendingTeachers.findIndex(function(p) { return p.id === id; });
         if (idx === -1) return;
+        if (typeof apiEnabled === 'function' && apiEnabled() && typeof apiToken === 'function' && apiToken()) {
+          apiApproveTeacher(id).catch(function() { /* offline: local decision still stands */ });
+        }
         var app = pendingTeachers[idx];
         pendingTeachers.splice(idx, 1);
         teachers.push({
@@ -657,6 +660,9 @@
       }
 
       function refuseTeacher(id) {
+        if (typeof apiEnabled === 'function' && apiEnabled() && typeof apiToken === 'function' && apiToken()) {
+          apiRejectTeacher(id).catch(function() { /* offline */ });
+        }
         pendingTeachers = pendingTeachers.filter(function(p) { return p.id !== id; });
         saveData();
         renderApprovals();

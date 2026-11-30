@@ -143,3 +143,17 @@ function apiGetEntities() {
 function apiPutEntities(payload) {
   return apiRequest('/api/entities', { method: 'PUT', body: payload });
 }
+
+// Teacher sign-up is an application until an administrator approves it.
+function apiRegisterTeacher(payload) {
+  return apiRequest('/api/register-teacher', { method: 'POST', body: payload });
+}
+function apiGetPendingTeachers() {
+  return apiRequest('/api/pending-teachers').then(function (data) { return data.pending || []; });
+}
+function apiApproveTeacher(id) {
+  return apiRequest('/api/pending-teachers/' + encodeURIComponent(id) + '/approve', { method: 'POST', body: {} });
+}
+function apiRejectTeacher(id) {
+  return apiRequest('/api/pending-teachers/' + encodeURIComponent(id) + '/reject', { method: 'POST', body: {} });
+}

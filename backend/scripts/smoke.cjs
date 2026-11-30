@@ -117,7 +117,22 @@ async function request(route, options) {
     throw new Error('entity rows did not round trip');
   }
 
-  console.log('API smoke passed: health, login, courses, state, rules, entities');
+  // Teacher approval: a teacher applies, and only an admin can approve.
+  const applicationId = 'smoke-teacher-1';
+  await request('/api/register-teacher', {
+    method: 'POST',
+    body: JSON.stringify({ id: applicationId, name: 'Smoke Teacher', email: 'smoke-teacher@nokj.com', password: 'password123' })
+  });
+  const pending = await request('/api/pending-teachers', { headers });
+  if (!pending.pending.some(p => p.id === applicationId)) throw new Error('teacher application missing');
+  const approved = await request('/api/pending-teachers/' + applicationId + '/approve', { method: 'POST', headers });
+  if (approved.user.role !== 'Teacher') throw new Error('admin could not approve the teacher');
+  const teacherLogin = await request('/api/auth/login', {
+    method: 'POST', body: JSON.stringify({ email: 'smoke-teacher@nokj.com', password: 'password123' })
+  });
+  if (!teacherLogin.token) throw new Error('approved teacher could not sign in');
+
+  console.log('API smoke passed: health, login, courses, state, rules, entities, teacher approval');
   server.kill();
   process.exit(0);
 })().catch(err => {

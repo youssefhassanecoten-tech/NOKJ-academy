@@ -73,6 +73,19 @@ are prefixed `/api`. Production endpoints require `Authorization: Bearer <jwt>`.
 | POST | `/api/budget` | Add entry (admin) |
 | DELETE | `/api/budget/:id` | Delete entry |
 
+## Teacher applications
+
+Teacher sign-up is an application until an administrator approves it. The
+chosen password is stored as a bcrypt hash, so approval creates the account
+without ever sending a plaintext password.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| POST | `/api/register-teacher` | Apply: `{ id, name, email, password }` |
+| GET | `/api/pending-teachers` | Pending applications (admin) |
+| POST | `/api/pending-teachers/:id/approve` | Create the Teacher account (admin) |
+| POST | `/api/pending-teachers/:id/reject` | Reject the application (admin) |
+
 ## Row-level entities
 
 Courses, homework, submissions and grades are upserted by ID, so two users

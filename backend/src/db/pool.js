@@ -18,7 +18,10 @@ if (config.db.driver === "pglite") {
   const path = require("path");
   const { PGlite } = require("@electric-sql/pglite");
 
-  const db = new PGlite();
+  // With a data directory the embedded engine survives restarts. Without one
+  // it is fully in-memory, which is handy for tests but loses data on exit.
+  const dataDir = process.env.PGLITE_DATA_DIR || undefined;
+  const db = dataDir ? new PGlite(dataDir) : new PGlite();
   const root = path.resolve(__dirname, "../../..");
 
   const ready = (async () => {

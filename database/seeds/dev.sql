@@ -38,6 +38,10 @@ WHERE u.email = 'wilson@nokj.com'
   AND NOT EXISTS (SELECT 1 FROM meetings);
 
 -- Budget
-INSERT INTO budget_entries (category, type, amount, date, status) VALUES
-  ('Student Fees',  'Income',  12000, '2026-08-01', 'Paid'),
-  ('Staff Salaries','Expense', -8500, '2026-08-05', 'Paid');
+INSERT INTO budget_entries (category, type, amount, date, status)
+SELECT b.category, b.type, b.amount, b.date, b.status
+FROM (VALUES
+  ('Student Fees',  'Income',  12000::numeric, '2026-08-01'::date, 'Paid'),
+  ('Staff Salaries','Expense', -8500::numeric, '2026-08-05'::date, 'Paid')
+) AS b(category, type, amount, date, status)
+WHERE NOT EXISTS (SELECT 1 FROM budget_entries);

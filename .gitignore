@@ -37,3 +37,6 @@ tests/ru-coverage-report.txt
 
 # Optional home for test-only dependencies (jsdom) kept out of package.json.
 .nokj-testdeps/
+
+# Embedded database files when PGLITE_DATA_DIR is used.
+.pglite-data/
